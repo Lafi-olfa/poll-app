@@ -1,16 +1,27 @@
-# React + Vite
+# tieBreak
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+A TypeScript React group polling app. Polls and account profiles are stored in MongoDB; public vote links work without an account. Poll changes are sent to connected browsers over WebSockets.
 
-Currently, two official plugins are available:
+## Configure MongoDB
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+1. Create a MongoDB Atlas cluster (or use a MongoDB server you control).
+2. In Atlas, create a database user and allow your development IP in Network Access.
+3. Copy `.env.example` to `.env`.
+4. Replace the placeholder `MONGODB_URI` with your MongoDB connection string. Keep `.env` private; do not commit it or paste the URI into chat.
 
-## React Compiler
+The app uses the `tiebreak` database by default. Collections are created automatically:
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+- `polls` stores polls and votes.
+- `profiles` stores the editable name, email, and avatar for this browser profile.
 
-## Expanding the ESLint configuration
+## Run locally
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+Install dependencies with `npm install`, then run `npm run typecheck` to check the TypeScript. Start the API/WebSocket server and Vite together with `npm run dev`. Vite serves the UI and proxies `/api` and `/ws` to the TypeScript backend on port 3001.
+
+For production, run `npm start`. This builds the frontend and serves the app, API, and WebSocket endpoint on the port configured by `PORT` (3001 by default).
+
+You can check the backend connection at `/health`; it should return `database: "mongodb"`.
+
+## Important limitations
+
+This starter demo does not implement real authentication or authorization. A saved profile is keyed to a browser-generated ID, not a verified account. Do not store sensitive user information or deploy publicly with private polls until authentication and per-poll access controls are added. Use MongoDB Atlas IP allowlisting and a database user with permissions limited to this app's database.
